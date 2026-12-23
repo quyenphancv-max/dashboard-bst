@@ -8,7 +8,9 @@ Giải nén, mở `index.html` bằng Chrome/Edge (cần internet để tải th
 Đăng nhập admin → Cập nhật dữ liệu → chọn Excel → tải `data.js` → chép đè file cũ trên GitHub.
 ## Cách tính
 - Ra hàng = Tồn + Đã bán; Tỷ lệ ra hàng = Ra hàng / Đặt hàng
+- Ngày mở bán: cột cuối Dim_Product, tên cột "Ngày Mở Bán"; để trống thì lấy ngày bán đầu tiên
+- Logo và ảnh trên Drive cần chia sẻ "Bất kỳ ai có đường liên kết"
 - Sell through = Bán / (Bán + Tồn); chế độ giá trị tính theo giá bán dự kiến
-- Bán BQ/ngày = Bán / số ngày từ Mở bán đến Chốt; Clear tồn = Tồn / Bán BQ ngày (theo số lượng)
+- Bán BQ/ngày = tổng (Bán từng mã / số ngày mở bán của mã); Clear tồn = Tồn / Bán BQ ngày
 ## Bảo mật
 Dữ liệu được mã hoá bằng mật khẩu, nhưng nên đổi sang mật khẩu dài trước khi để repository công khai. Không tải file Excel gốc lên GitHub.
