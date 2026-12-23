@@ -23,17 +23,17 @@ em{font-style:normal;font-weight:600;padding:2px 7px;border-radius:5px}.ok{backg
 <div id="login"><form id="lf"><h1 style="color:var(--r)">Bộ Sưu Tập</h1><p>Nhập mật khẩu để xem dashboard</p><input type="password" id="pw" placeholder="Mật khẩu" autofocus><button class="b">Đăng nhập</button><p id="err" role="alert"></p></form></div>
 <header><img class="logo" id="logo" alt="PNJ"><h1>Theo Dõi Bộ Sưu Tập</h1><div class="meta"><span id="up"></span><br>Liên hệ: <a href="mailto:quyen.ptt@pnj.com.vn">quyen.ptt@pnj.com.vn</a></div><span id="who"></span><button class="b" onclick="location.reload()">Đăng xuất</button></header>
 <nav id="nav"></nav><main><div class="fil" id="fil"></div><div id="view"></div></main><img id="zoom" alt="" hidden>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="core.js"></script><script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="core.js"></script><script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 const LOGO='1mVkjU0li4ADw9S2ULiaI42weBleaXOui';
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>Math.round(n).toLocaleString('vi-VN'),pc=x=>x==null?'–':(x*100).toFixed(1)+'%';
-let D,admin,G,first,from='',to,cover,sample=true,tab='Tổng quan',val=false,sort=null,metric='st';
+let PW,note='',D,admin,G,first,from='',to,cover,sample=true,tab='Tổng quan',val=false,sort=null,metric='st';
 const F={bst:new Set,dv:new Set,dh:new Set,cl:new Set,asm:new Set,st:new Set};
 const money=n=>val?(Math.abs(n)>=1e9?(n/1e9).toFixed(2)+' tỷ':(n/1e6).toFixed(1)+' tr'):nf(n);
 $('logo').src=thumb(LOGO,300);
 $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='Đang kiểm tra…';const p=$('pw').value;
- for(const r of['a','u']){try{D=await Core.dec(ENC[r],p)}catch(x){continue}admin=r==='a';$('login').hidden=true;$('who').textContent=admin?'Admin':'Người dùng';init();return}
+ for(const r of['a','u']){try{D=await Core.dec(ENC[r],p)}catch(x){continue}admin=r==='a';PW=p;$('login').hidden=true;$('who').textContent=admin?'Admin':'Người dùng';init();return}
  $('err').textContent='Mật khẩu chưa đúng. Vui lòng nhập lại.'};
 function init(){let s;try{s=JSON.parse(localStorage.getItem('bstGoal'))}catch(e){}G={st:60,ra:80,clear:30,days:7,...D.goal,...s};cover=G.clear;
  const d=D.f.filter(r=>r[0]==='s').map(r=>r[1]).sort(),n=new Date(),t=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);first=d[0]||t;to=d.at(-1)>t?d.at(-1):t;
@@ -93,10 +93,26 @@ function draw(){const al=alerts(),urgent=al.filter(a=>a.lv===1).length;
  if(tab==='ASM')h=`<div class="cg">${bars('So sánh giữa các ASM','asm')}${rank('asm')}</div>`+report('Theo ASM','ASM',gk.asm,x=>tx(x.k));
  if(tab==='Cửa hàng')h=`<div class="cg">${bars('So sánh cửa hàng (15 nơi đặt nhiều nhất)','st',15)}${rank('st')}</div>`+report('Theo cửa hàng','Cửa hàng',gk.st,x=>tx(label('st',x.k)));
  if(tab==='Điều chuyển')h=`<h2>Đề xuất điều chuyển</h2><div class="fil"><label>Đủ bán trong <input id="cv" type="number" min="1" value="${cover}" style="width:75px"> ngày</label><select id="sm"><option value="1"${sample?' selected':''}>Giữ lại 1 mẫu trưng bày</option><option value="0"${sample?'':' selected'}>Chuyển hết nơi chưa bán</option></select><button class="b" id="csv">Tải file CSV</button></div><p>Ưu tiên cùng ASM, sau đó cửa hàng gần nhất.</p>`+table(['Sản phẩm','Từ cửa hàng','Đến cửa hàng','SL','Khoảng cách','Giá trị','Lý do'],moves().map(r=>[pn(r.c),tx(r.from),tx(r.to),[r.q,r.q],[r.km,r.km<9999?nf(r.km)+' km':'–'],[r.g,nf(r.g)],tx(r.why)]));
- if(tab==='Cập nhật dữ liệu')h=`<h2>Cập nhật dữ liệu</h2><p>Chọn file Excel đúng mẫu (hoặc giữ dữ liệu hiện tại nếu chỉ đổi mục tiêu), nhập 2 mật khẩu, tải <b>data.js</b> và chép đè lên GitHub.</p><div class="fil"><input type="file" id="x" accept=".xlsx"><input type="password" id="pa" placeholder="Mật khẩu admin"><input type="password" id="pu" placeholder="Mật khẩu người dùng"><button class="b" id="exp">Tải data.js</button></div><p id="msg" role="status"></p>`;
+ if(tab==='Cập nhật dữ liệu'){let ok=false;try{ok=!!localStorage.getItem('bstGit')}catch(e){}
+  h=`<h2>Cập nhật dữ liệu</h2><div class="card"><p>Chọn file Excel, kiểm tra số liệu, rồi bấm <b>Đăng lên web</b>.</p><div class="fil"><input type="file" id="x" accept=".xlsx"><button class="b" id="pub">Đăng lên web</button></div><p id="msg" role="status">${note}</p></div>
+  <h2>Kết nối GitHub ${ok?'(đã lưu trên máy này)':'(làm một lần)'}</h2><div class="fil"><input type="password" id="tk" placeholder="GitHub token"><input type="password" id="ku" placeholder="Mật khẩu người dùng"><button class="b" id="con">Lưu kết nối</button><button class="b" id="off">Xoá kết nối</button></div>
+  <h2>Đổi mật khẩu hoặc tải data.js thủ công</h2><div class="fil"><input type="password" id="pa" placeholder="Mật khẩu admin"><input type="password" id="pu" placeholder="Mật khẩu người dùng"><button class="b" id="exp">Tải data.js</button></div>`}
  $('view').innerHTML=h;
- if($('x')){$('x').onchange=async e=>{try{D=Core.parse(XLSX,XLSX.read(await e.target.files[0].arrayBuffer()));init();$('msg').textContent='Đã nạp file. Kiểm tra các màn hình rồi tải data.js.'}catch(x){$('msg').textContent='Không đọc được file: '+x.message}};
-  $('exp').onclick=async()=>{const a=$('pa').value,u=$('pu').value;if(!a||!u||a===u){$('msg').textContent='Nhập đủ 2 mật khẩu khác nhau.';return}save('data.js',await Core.pack({...D,goal:G},a,u))}}}
+ if($('x')){$('x').onchange=async e=>{try{const goal={...G},N=Core.parse(XLSX,XLSX.read(await e.target.files[0].arrayBuffer()));D={...N,goal};const n=t=>nf(D.f.filter(r=>r[0]===t).reduce((a,r)=>a+r[4],0));init();say(`Đã đọc file: ${Object.keys(D.p).length} mã, đặt ${n('o')}, tồn ${n('i')}, bán ${n('s')}. Đúng thì bấm Đăng lên web.`)}catch(x){say('Không đọc được file: '+x.message)}};
+  $('con').onclick=async()=>{const t=$('tk').value.trim(),u=$('ku').value;if(!t||!u)return say('Nhập đủ token và mật khẩu người dùng.');try{await Core.dec(ENC.u,u)}catch(x){return say('Mật khẩu người dùng không khớp dữ liệu hiện tại.')}try{localStorage.setItem('bstGit',JSON.stringify(await Core.enc({t,u},PW)));note='Đã lưu kết nối trên máy này.';draw()}catch(x){say('Trình duyệt không cho lưu kết nối.')}};
+  $('off').onclick=()=>{try{localStorage.removeItem('bstGit')}catch(x){}note='Đã xoá kết nối.';draw()};
+  $('pub').onclick=publish;
+  $('exp').onclick=async()=>{const a=$('pa').value,u=$('pu').value;if(!a||!u||a===u)return say('Nhập đủ 2 mật khẩu khác nhau.');save('data.js',await Core.pack({...D,goal:G},a,u))}}}
+const say=m=>{note=m;if($('msg'))$('msg').textContent=m};
+const API='https://api.github.com/repos/quyenphancv-max/dashboard-bst/contents/data.js';
+async function publish(){let c;try{c=await Core.dec(JSON.parse(localStorage.getItem('bstGit')),PW)}catch(x){return say('Chưa có kết nối GitHub. Nhập token ở mục bên dưới rồi bấm Lưu kết nối.')}
+ const b=$('pub');b.disabled=true;say('Đang đăng…');
+ try{const headers={Authorization:'Bearer '+c.t,Accept:'application/vnd.github.object+json'},old=await fetch(API+'?ref=main',{headers,cache:'no-store'});if(!old.ok)throw old.status;
+  const{sha}=await old.json(),content=btoa(await Core.pack({...D,goal:G},PW,c.u));
+  const r=await fetch(API,{method:'PUT',headers,body:JSON.stringify({message:'Cập nhật dữ liệu '+new Date().toLocaleString('vi-VN'),content,sha,branch:'main'})});if(!r.ok)throw r.status;
+  say('Đã đăng thành công. Người xem tải lại trang sau 1 đến 10 phút sẽ thấy số mới.')}
+ catch(e){say(({401:'Token sai hoặc đã hết hạn.',403:'Token chưa có quyền Contents: Read and write.',404:'Không tìm thấy data.js, hoặc token không được cấp cho repository này.',409:'File vừa thay đổi, hãy bấm đăng lại.'})[e]||'Không đăng được ('+(e.message||e)+'). Kiểm tra mạng rồi thử lại.')}
+ b.disabled=false}
 $('nav').onclick=$('view').onclick=e=>{const t=e.target.closest('[data-t],th,.row,#csv');if(!t||e.target.tagName==='SELECT')return;
  if(t.dataset.t){tab=t.dataset.t;sort=null;scrollTo(0,0)}else if(t.tagName==='TH'){const i=+t.dataset.i;sort=[i,sort?.[0]===i?-sort[1]:-1]}else if(t.id==='csv'){save('dieu_chuyen.csv','\ufeff'+[['Mã SP','Từ','Đến','SL','Giá trị'],...moves().map(r=>[r.c,r.from,r.to,r.q,r.g])].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'));return}else{const s=F[t.dataset.k];if(!s)return;s.has(t.dataset.v)?s.delete(t.dataset.v):s.add(t.dataset.v);sync()}draw()};
 $('view').onchange=e=>{const t=e.target;if(t.classList.contains('mt'))metric=t.value;else if(t.id==='cv')cover=Math.max(1,+t.value||30);else if(t.id==='sm')sample=t.value==='1';else if(t.classList.contains('goal')){G[t.dataset.g]=+t.value||0;cover=G.clear;try{localStorage.setItem('bstGoal',JSON.stringify(G))}catch(x){}}else return;draw()};

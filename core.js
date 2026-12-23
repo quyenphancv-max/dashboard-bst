@@ -14,5 +14,5 @@ const key=async(pw,salt)=>C.subtle.deriveKey({name:'PBKDF2',salt,iterations:1500
 async function enc(o,pw){const s=C.getRandomValues(new Uint8Array(16)),iv=C.getRandomValues(new Uint8Array(12));return{s:b(s),i:b(iv),d:b(await C.subtle.encrypt({name:'AES-GCM',iv},await key(pw,s),new TextEncoder().encode(JSON.stringify(o))))}}
 async function dec(e,pw){return JSON.parse(new TextDecoder().decode(await C.subtle.decrypt({name:'AES-GCM',iv:ub(e.i)},await key(pw,ub(e.s)),ub(e.d))))}
 async function pack(D,a,u){const U={...D,f:D.f.map(r=>r[0]==='i'?[...r.slice(0,5),0]:r)};return 'window.ENC='+JSON.stringify({a:await enc(D,a),u:await enc(U,u)})+';'}
-const core={parse,dec,pack};if(typeof module!=='undefined')module.exports=core;else G.Core=core;
+const core={parse,dec,enc,pack};if(typeof module!=='undefined')module.exports=core;else G.Core=core;
 })(globalThis);
