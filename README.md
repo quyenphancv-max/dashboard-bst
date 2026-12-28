@@ -8,7 +8,8 @@ Giải nén, mở `index.html` bằng Chrome/Edge (cần internet để tải th
 Đăng nhập admin → Cập nhật dữ liệu → chọn Excel → tải `data.js` → chép đè file cũ trên GitHub.
 ## Cách tính
 - Ra hàng = Tồn + Đã bán; Tỷ lệ ra hàng = Ra hàng / Đặt hàng
-- Ngày mở bán: cột cuối Dim_Product, tên cột "Ngày Mở Bán"; để trống thì lấy ngày bán đầu tiên
+- Ngày ra hàng: cột trong Dim_Product, tên cột "Ngày Ra Hàng"; để trống thì số ngày bán tính từ ngày bán đầu tiên
+- Trễ hẹn: đã qua Ngày Ra Hàng mà tỷ lệ ra hàng của mã còn dưới mục tiêu; mức Khẩn khi trễ trên 7 ngày hoặc chưa ra hàng
 - Logo và ảnh trên Drive cần chia sẻ "Bất kỳ ai có đường liên kết"
 - Sell through = Bán / (Bán + Tồn); chế độ giá trị tính theo giá bán dự kiến
 - Bán BQ/ngày = tổng (Bán từng mã / số ngày mở bán của mã); Clear tồn = Tồn / Bán BQ ngày
